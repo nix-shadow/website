@@ -1,855 +1,578 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Constants for animation timings
-    const ANIMATION = {
-        SHORT: 300,
-        MEDIUM: 600,
-        LONG: 1000,
-        TYPING_SPEED: 20,
-        DELAY_BETWEEN_ELEMENTS: 100
-    };
+const header = document.querySelector(".site-header");
+const menuToggle = document.querySelector(".menu-toggle");
+const mobileNav = document.querySelector(".mobile-nav");
+const progressBar = document.querySelector(".scroll-progress span");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const toast = document.querySelector(".toast");
 
-    // Set current date and time in footer
-    const currentYear = document.getElementById('current-year');
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
-    }
+function closeMenu(returnFocus = false) {
+    menuToggle?.setAttribute("aria-expanded", "false");
+    mobileNav?.classList.remove("open");
+    mobileNav?.setAttribute("aria-hidden", "true");
+    if (mobileNav) mobileNav.inert = true;
+    header?.classList.remove("menu-visible");
+    document.body.classList.remove("menu-open");
+    if (returnFocus) menuToggle?.focus();
+}
 
-    // Set current date and user info
-    const terminalDate = document.querySelectorAll('.terminal-date');
-    terminalDate.forEach(el => {
-        el.textContent = "2025-05-27 04:25:11";
-    });
+menuToggle?.addEventListener("click", () => {
+    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!isOpen));
+    mobileNav?.classList.toggle("open", !isOpen);
+    mobileNav?.setAttribute("aria-hidden", String(isOpen));
+    if (mobileNav) mobileNav.inert = isOpen;
+    header?.classList.toggle("menu-visible", !isOpen);
+    document.body.classList.toggle("menu-open", !isOpen);
+    if (!isOpen) window.setTimeout(() => mobileNav?.querySelector("a")?.focus(), 50);
+});
 
-    const terminalUser = document.querySelectorAll('.terminal-user');
-    terminalUser.forEach(el => {
-        el.textContent = "nix-shadow";
-    });
+mobileNav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => closeMenu());
+});
 
-    // Handle profile image
-    function updateProfileImage() {
-        const hexagonBg = document.querySelector('.hexagon-bg');
-        if (hexagonBg) {
-            // Try with your image first
-            const image = new Image();
-            image.onload = function() {
-                hexagonBg.style.backgroundImage = `url('images/hii.jpg')`;
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuToggle?.getAttribute("aria-expanded") === "true") closeMenu(true);
+});
 
-                // Add animation once image is loaded
-                const hexagon = document.querySelector('.hexagon');
-                if (hexagon) {
-                    setTimeout(() => {
-                        hexagon.style.transform = 'scale(1.05)';
-                        setTimeout(() => {
-                            hexagon.style.transform = 'scale(1)';
-                        }, 300);
-                    }, 500);
-                }
-            };
-            image.onerror = function() {
-                // If your image fails to load, use a fallback from a free image service
-                const fallbackUrl = `https://ui-avatars.com/api/?name=nix+shadow&background=111927&color=00ff9d&size=500`;
-                hexagonBg.style.backgroundImage = `url('${fallbackUrl}')`;
-                console.warn('Profile image not found. Using fallback image.');
-                console.info('To add your profile picture, place a file named "hii.jpg" in the "images" folder');
-            };
-            image.src = 'images/hii.jpg';
-        }
-    }
+function updatePageChrome() {
+    const scrollTop = window.scrollY;
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? scrollTop / scrollableHeight : 0;
 
-    // Call this function after a short delay
-    setTimeout(updateProfileImage, 500);
+    header?.classList.toggle("scrolled", scrollTop > 20);
+    if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+}
 
-    // Enhanced particles.js configuration
-    if (typeof particlesJS !== 'undefined') {
-        particlesJS('particles', {
-            particles: {
-                number: {
-                    value: 100,
-                    density: {
-                        enable: true,
-                        value_area: 800
-                    }
-                },
-                color: {
-                    value: ['#00ff9d', '#0066ff', '#ffffff', '#00ffff']
-                },
-                shape: {
-                    type: ['circle', 'triangle', 'edge'],
-                    stroke: {
-                        width: 0,
-                        color: '#000000'
-                    },
-                    polygon: {
-                        nb_sides: 5
-                    }
-                },
-                opacity: {
-                    value: 0.6,
-                    random: true,
-                    anim: {
-                        enable: true,
-                        speed: 1,
-                        opacity_min: 0.1,
-                        sync: false
-                    }
-                },
-                size: {
-                    value: 3,
-                    random: true,
-                    anim: {
-                        enable: true,
-                        speed: 2,
-                        size_min: 0.1,
-                        sync: false
-                    }
-                },
-                line_linked: {
-                    enable: true,
-                    distance: 150,
-                    color: '#00ff9d',
-                    opacity: 0.2,
-                    width: 1,
-                    shadow: {
-                        enable: true,
-                        color: "#00ffff",
-                        blur: 5
-                    }
-                },
-                move: {
-                    enable: true,
-                    speed: 1.5,
-                    direction: 'none',
-                    random: true,
-                    straight: false,
-                    out_mode: 'out',
-                    bounce: false,
-                    attract: {
-                        enable: true,
-                        rotateX: 600,
-                        rotateY: 1200
-                    }
-                }
-            },
-            interactivity: {
-                detect_on: 'canvas',
-                events: {
-                    onhover: {
-                        enable: true,
-                        mode: 'grab'
-                    },
-                    onclick: {
-                        enable: true,
-                        mode: 'push'
-                    },
-                    resize: true
-                },
-                modes: {
-                    grab: {
-                        distance: 180,
-                        line_linked: {
-                            opacity: 0.6
-                        }
-                    },
-                    push: {
-                        particles_nb: 6
-                    },
-                    repulse: {
-                        distance: 100,
-                        duration: 0.4
-                    }
-                }
-            },
-            retina_detect: true
+updatePageChrome();
+window.addEventListener("scroll", updatePageChrome, { passive: true });
+window.addEventListener("resize", updatePageChrome);
+
+const revealTargets = document.querySelectorAll(
+    ".section-heading, .project-copy, .project-visual, .lab-heading, .lab-card, .method-heading, .method, .profile-heading, .profile-copy, .capability-row, .contact-copy, .contact-email-wrap"
+);
+
+if (!reduceMotion.matches && "IntersectionObserver" in window) {
+    revealTargets.forEach((target) => target.classList.add("will-reveal"));
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
         });
-    }
+    }, {
+        threshold: 0.12,
+        rootMargin: "0px 0px -45px"
+    });
 
-    // Advanced terminal typing effect with realistic cursor
-    function typeInTerminal(element, text, delay = 0, callback) {
-        if (!element) return;
+    revealTargets.forEach((target) => revealObserver.observe(target));
+}
 
-        const originalText = text || element.textContent;
-        element.textContent = '';
-        element.style.borderRight = '2px solid var(--accent-primary)';
+const observedSections = document.querySelectorAll("main section[id]");
+const navLinks = document.querySelectorAll('.desktop-nav a[href^="#"]');
 
-        setTimeout(() => {
-            let i = 0;
-            const interval = setInterval(() => {
-                if (i < originalText.length) {
-                    element.textContent += originalText.charAt(i);
-                    i++;
+if ("IntersectionObserver" in window) {
+    const navigationObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+
+            navLinks.forEach((link) => {
+                const isActive = link.getAttribute("href") === `#${entry.target.id}`;
+                link.classList.toggle("active", isActive);
+                if (isActive) {
+                    link.setAttribute("aria-current", "location");
                 } else {
-                    clearInterval(interval);
-                    if (callback) callback();
+                    link.removeAttribute("aria-current");
                 }
-            }, ANIMATION.TYPING_SPEED);
-        }, delay);
-    }
-
-    // Apply typewriter effect to terminal responses
-    document.querySelectorAll('.terminal-line .response').forEach((line, index) => {
-        const originalText = line.textContent;
-        line.textContent = '';
-
-        setTimeout(() => {
-            typeInTerminal(line, originalText);
-        }, ANIMATION.MEDIUM + (index * 500));
+            });
+        });
+    }, {
+        rootMargin: "-35% 0px -55%",
+        threshold: 0
     });
 
-    // Apply typewriter effect to hero title
-    const heroTitle = document.querySelector('.typewriter-text');
-    if (heroTitle) {
-        const originalText = heroTitle.textContent;
-        heroTitle.innerHTML = ''; // Clear the content
+    observedSections.forEach((section) => navigationObserver.observe(section));
+}
 
-        // Create a span for the text and a span for the cursor
-        const textSpan = document.createElement('span');
-        const cursorSpan = document.createElement('span');
+const currentYear = document.querySelector("#current-year");
+if (currentYear) currentYear.textContent = new Date().getFullYear();
 
-        cursorSpan.classList.add('cursor');
-        cursorSpan.innerHTML = '|';
-        cursorSpan.style.marginLeft = '1px';
-        cursorSpan.style.animation = 'blink-caret 0.75s step-end infinite';
+function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showToast.timeout);
+    showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2600);
+}
 
-        heroTitle.appendChild(textSpan);
-        heroTitle.appendChild(cursorSpan);
+const nepalTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kathmandu",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+});
 
-        // Type the text with proper timing
-        let i = 0;
-        const typeText = function() {
-            if (i < originalText.length) {
-                textSpan.textContent += originalText.charAt(i);
-                i++;
-                setTimeout(typeText, ANIMATION.TYPING_SPEED * 1.5);
-            }
-        };
+const nepalDateTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kathmandu",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+});
 
-        // Start typing after a short delay
-        setTimeout(typeText, ANIMATION.SHORT);
-    }
+function updateNepalClock() {
+    const now = new Date();
+    const shortTime = nepalTime.format(now);
+    const dateParts = nepalDateTime.formatToParts(now);
+    const part = (type) => dateParts.find((item) => item.type === type)?.value ?? "";
 
-    // Enhanced mobile navigation
-    const menuToggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('.nav');
-
-    if (menuToggle && nav) {
-        menuToggle.addEventListener('click', function() {
-            nav.classList.toggle('active');
-
-            // Animate hamburger menu to X
-            const bars = document.querySelectorAll('.bar');
-            bars.forEach((bar, index) => {
-                bar.classList.toggle('active');
-
-                // Apply different transitions to each bar
-                if (bar.classList.contains('active')) {
-                    if (index === 0) {
-                        bar.style.transform = 'rotate(45deg) translate(5px, 5px)';
-                    } else if (index === 1) {
-                        bar.style.opacity = '0';
-                    } else if (index === 2) {
-                        bar.style.transform = 'rotate(-45deg) translate(7px, -6px)';
-                    }
-                } else {
-                    bar.style.transform = 'none';
-                    bar.style.opacity = '1';
-                }
-            });
-
-            // Animate nav items when menu opens
-            if (nav.classList.contains('active')) {
-                document.querySelectorAll('.nav-item').forEach((item, index) => {
-                    item.style.opacity = '0';
-                    item.style.transform = 'translateY(-20px)';
-
-                    setTimeout(() => {
-                        item.style.transition = 'all 0.3s ease';
-                        item.style.opacity = '1';
-                        item.style.transform = 'translateY(0)';
-                    }, 100 + (index * 50));
-                });
-            }
-        });
-    }
-
-    // Advanced smooth scrolling with progress indicator
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-
-            const targetId = this.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-
-            if (targetElement) {
-                // Create a progress indicator
-                const indicator = document.createElement('div');
-                indicator.style.position = 'fixed';
-                indicator.style.top = '0';
-                indicator.style.left = '0';
-                indicator.style.height = '3px';
-                indicator.style.width = '0%';
-                indicator.style.backgroundColor = 'var(--accent-primary)';
-                indicator.style.zIndex = '1000';
-                indicator.style.transition = 'width 0.3s ease-out';
-                document.body.appendChild(indicator);
-
-                // Calculate distance to scroll
-                const startPosition = window.scrollY;
-                const targetPosition = targetElement.getBoundingClientRect().top + startPosition - 80;
-                const distance = targetPosition - startPosition;
-
-                // Smooth scroll with custom easing
-                const duration = 1000;
-                let start = null;
-
-                function step(timestamp) {
-                    if (!start) start = timestamp;
-                    const progress = timestamp - start;
-                    const percentage = Math.min(progress / duration, 1);
-
-                    // Update progress indicator
-                    indicator.style.width = `${percentage * 100}%`;
-
-                    // Easing function (easeInOutCubic)
-                    const easeInOutCubic = percentage < 0.5
-                        ? 4 * percentage * percentage * percentage
-                        : 1 - Math.pow(-2 * percentage + 2, 3) / 2;
-
-                    window.scrollTo(0, startPosition + distance * easeInOutCubic);
-
-                    if (progress < duration) {
-                        window.requestAnimationFrame(step);
-                    } else {
-                        // Remove indicator when done
-                        setTimeout(() => {
-                            document.body.removeChild(indicator);
-                        }, 300);
-                    }
-                }
-
-                window.requestAnimationFrame(step);
-            }
-        });
+    document.querySelectorAll("[data-clock]").forEach((element) => {
+        element.textContent = shortTime;
+        element.setAttribute("aria-label", `${shortTime} Nepal time`);
     });
 
-    // Improved header scroll effect with transparency transition
-    const header = document.querySelector('.header');
-
-    if (header) {
-        window.addEventListener('scroll', function() {
-            const scrollPosition = window.scrollY;
-            const maxScroll = 100; // Full effect at 100px scroll
-
-            if (scrollPosition > 0) {
-                const opacity = Math.min(scrollPosition / maxScroll * 0.9, 0.9);
-                header.style.backgroundColor = `rgba(10, 14, 23, ${0.7 + opacity})`;
-                header.style.backdropFilter = `blur(${5 + (scrollPosition / maxScroll * 5)}px)`;
-                header.style.boxShadow = `0 ${2 + (scrollPosition / maxScroll * 8)}px ${10 + (scrollPosition / maxScroll * 15)}px rgba(0, 0, 0, ${0.1 + (scrollPosition / maxScroll * 0.2)})`;
-                header.classList.add('scrolled');
-            } else {
-                header.style.backgroundColor = 'rgba(10, 14, 23, 0.7)';
-                header.style.backdropFilter = 'blur(5px)';
-                header.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.1)';
-                header.classList.remove('scrolled');
-            }
-
-            animateOnScroll();
-        });
-    }
-
-    // Enhanced PGP Modal with smoother transitions
-    const pgpLinks = document.querySelectorAll('a[href="#"][download="nix-shadow_pgp.asc"], .contact-item:nth-child(3) a');
-    const overlay = document.getElementById('overlay');
-    const pgpModal = document.getElementById('pgp-modal');
-    const closeModal = document.querySelector('.close-modal');
-    const copyPgpBtn = document.getElementById('copy-pgp');
-
-    if (pgpLinks.length && overlay && pgpModal && closeModal) {
-        pgpLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                // Fade in overlay
-                overlay.style.display = 'block';
-                overlay.style.opacity = '0';
-                setTimeout(() => {
-                    overlay.style.opacity = '1';
-                    overlay.style.transition = 'opacity 0.3s ease';
-                }, 10);
-
-                // Zoom in modal
-                pgpModal.style.display = 'block';
-                pgpModal.style.opacity = '0';
-                pgpModal.style.transform = 'translate(-50%, -45%) scale(0.95)';
-                setTimeout(() => {
-                    pgpModal.style.opacity = '1';
-                    pgpModal.style.transform = 'translate(-50%, -50%) scale(1)';
-                    pgpModal.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                }, 10);
-            });
-        });
-
-        const closeModalFunc = function() {
-            // Fade out overlay
-            overlay.style.opacity = '0';
-
-            // Zoom out modal
-            pgpModal.style.opacity = '0';
-            pgpModal.style.transform = 'translate(-50%, -45%) scale(0.95)';
-
-            setTimeout(() => {
-                overlay.style.display = 'none';
-                pgpModal.style.display = 'none';
-            }, 300);
-        };
-
-        closeModal.addEventListener('click', closeModalFunc);
-        overlay.addEventListener('click', closeModalFunc);
-
-        // Add key press escape to close
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && pgpModal.style.display === 'block') {
-                closeModalFunc();
-            }
-        });
-
-        if (copyPgpBtn) {
-            copyPgpBtn.addEventListener('click', function() {
-                const pgpKeyText = document.querySelector('.pgp-key').textContent;
-                navigator.clipboard.writeText(pgpKeyText.trim())
-                    .then(() => {
-                        const originalText = copyPgpBtn.textContent;
-
-                        // Add success indicator
-                        copyPgpBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-                        copyPgpBtn.style.backgroundColor = 'var(--success-color)';
-
-                        setTimeout(() => {
-                            // Restore button state with smooth transition
-                            copyPgpBtn.style.backgroundColor = '';
-                            copyPgpBtn.textContent = originalText;
-                        }, 2000);
-                    })
-                    .catch(err => {
-                        console.error('Failed to copy text: ', err);
-
-                        // Show error indicator
-                        copyPgpBtn.innerHTML = '<i class="fas fa-times"></i> Error';
-                        copyPgpBtn.style.backgroundColor = 'var(--danger-color)';
-
-                        setTimeout(() => {
-                            copyPgpBtn.style.backgroundColor = '';
-                            copyPgpBtn.textContent = 'Copy Key';
-                        }, 2000);
-                    });
-            });
-        }
-    }
-
-    // Advanced animation on scroll
-    function isElementInViewport(el) {
-        const rect = el.getBoundingClientRect();
-        return (
-            rect.top <= (window.innerHeight || document.documentElement.clientHeight) * 0.85 &&
-            rect.bottom >= 0
-        );
-    }
-
-    function animateOnScroll() {
-        // Advanced section title animations
-        document.querySelectorAll('.section-title').forEach(title => {
-            if (isElementInViewport(title) && !title.classList.contains('animated')) {
-                title.classList.add('animated');
-
-                // Create the glitch effect on titles
-                const text = title.textContent;
-                const highlight = title.querySelector('.highlight');
-                const highlightText = highlight ? highlight.textContent : '';
-
-                title.innerHTML = '';
-
-                // Main text parts (excluding highlight)
-                const mainText = text.replace(highlightText, '');
-                const textParts = mainText.split(highlightText);
-
-                if (textParts[0]) {
-                    const span = document.createElement('span');
-                    span.textContent = textParts[0];
-                    span.style.opacity = '0';
-                    span.style.transform = 'translateY(20px)';
-                    span.style.display = 'inline-block';
-                    title.appendChild(span);
-
-                    setTimeout(() => {
-                        span.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                        span.style.opacity = '1';
-                        span.style.transform = 'translateY(0)';
-                    }, 100);
-                }
-
-                if (highlightText) {
-                    const span = document.createElement('span');
-                    span.classList.add('highlight');
-                    span.textContent = highlightText;
-                    span.style.opacity = '0';
-                    span.style.transform = 'translateY(20px)';
-                    span.style.display = 'inline-block';
-                    title.appendChild(span);
-
-                    setTimeout(() => {
-                        span.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                        span.style.opacity = '1';
-                        span.style.transform = 'translateY(0)';
-                    }, 300);
-                }
-
-                if (textParts[1]) {
-                    const span = document.createElement('span');
-                    span.textContent = textParts[1];
-                    span.style.opacity = '0';
-                    span.style.transform = 'translateY(20px)';
-                    span.style.display = 'inline-block';
-                    title.appendChild(span);
-
-                    setTimeout(() => {
-                        span.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                        span.style.opacity = '1';
-                        span.style.transform = 'translateY(0)';
-                    }, 500);
-                }
-
-                // Add the line after title with animation
-                setTimeout(() => {
-                    const line = document.createElement('div');
-                    line.style.position = 'absolute';
-                    line.style.bottom = '-10px';
-                    line.style.left = '0';
-                    line.style.height = '3px';
-                    line.style.width = '0';
-                    line.style.background = 'linear-gradient(to right, var(--accent-primary), var(--accent-secondary))';
-                    title.appendChild(line);
-
-                    setTimeout(() => {
-                        line.style.transition = 'width 0.8s ease';
-                        line.style.width = '60%';
-                    }, 100);
-                }, 700);
-            }
-        });
-
-        // Animate about image with enhanced effects
-        const aboutImage = document.querySelector('.about-image');
-        if (aboutImage && isElementInViewport(aboutImage) && !aboutImage.classList.contains('animated')) {
-            aboutImage.classList.add('animated');
-            aboutImage.style.opacity = '0';
-            aboutImage.style.transform = 'scale(0.8) rotate(-5deg)';
-
-            setTimeout(() => {
-                aboutImage.style.transition = 'opacity 1s ease, transform 1s ease';
-                aboutImage.style.opacity = '1';
-                aboutImage.style.transform = 'scale(1) rotate(0)';
-            }, 300);
-        }
-
-        // Animate about text with paragraph staggering
-        const aboutText = document.querySelector('.about-text');
-        if (aboutText && isElementInViewport(aboutText) && !aboutText.classList.contains('animated')) {
-            aboutText.classList.add('animated');
-
-            const paragraphs = aboutText.querySelectorAll('p');
-            paragraphs.forEach((paragraph, index) => {
-                paragraph.style.opacity = '0';
-                paragraph.style.transform = 'translateX(30px)';
-
-                setTimeout(() => {
-                    paragraph.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-                    paragraph.style.opacity = '1';
-                    paragraph.style.transform = 'translateX(0)';
-                }, 300 + (index * 200));
-            });
-
-            // Animate stats with bouncing effect
-            const stats = aboutText.querySelectorAll('.stat');
-            stats.forEach((stat, index) => {
-                stat.style.opacity = '0';
-                stat.style.transform = 'translateY(30px)';
-
-                setTimeout(() => {
-                    stat.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                    stat.style.opacity = '1';
-                    stat.style.transform = 'translateY(0)';
-                }, 800 + (index * 150));
-            });
-        }
-
-        // Enhanced animation for skill categories
-        document.querySelectorAll('.skill-category').forEach((category, categoryIndex) => {
-            if (isElementInViewport(category) && !category.classList.contains('animated')) {
-                category.classList.add('animated');
-                category.style.opacity = '0';
-                category.style.transform = 'translateY(30px)';
-
-                setTimeout(() => {
-                    category.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-                    category.style.opacity = '1';
-                    category.style.transform = 'translateY(0)';
-
-                    // Animate skill bars with delay after category appears
-                    const skillBars = category.querySelectorAll('.skill-level');
-                    skillBars.forEach((bar, barIndex) => {
-                        const width = bar.style.width;
-                        bar.style.width = '0';
-
-                        setTimeout(() => {
-                            bar.style.transition = 'width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-                            bar.style.width = width;
-                        }, 300 + (barIndex * 100));
-                    });
-                }, 300 + (categoryIndex * 200));
-            }
-        });
-
-        // Advanced animation for project and certification cards
-        const cards = document.querySelectorAll('.project-card, .certification-card, .contact-item');
-        cards.forEach((card, index) => {
-            if (isElementInViewport(card) && !card.classList.contains('animated')) {
-                card.classList.add('animated');
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(30px)';
-
-                setTimeout(() => {
-                    card.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-
-                    // Animate card elements with cascade effect
-                    const cardElements = card.querySelectorAll('.project-icon, .project-title, .project-description, .project-tags, .project-links, .certification-icon, .certification-content, .contact-item i, .contact-item div');
-
-                    cardElements.forEach((element, elIndex) => {
-                        element.style.opacity = '0';
-                        element.style.transform = 'translateY(15px)';
-
-                        setTimeout(() => {
-                            element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                            element.style.opacity = '1';
-                            element.style.transform = 'translateY(0)';
-                        }, 300 + (elIndex * 100));
-                    });
-                }, 200 + (index * 150));
-            }
-        });
-
-        // Terminal animations
-        const terminals = document.querySelectorAll('.terminal:not(.animated)');
-        terminals.forEach(terminal => {
-            if (isElementInViewport(terminal) && !terminal.classList.contains('animated')) {
-                terminal.classList.add('animated');
-
-                // Initial startup animation
-                terminal.style.opacity = '0';
-                terminal.style.transform = 'translateY(20px)';
-
-                setTimeout(() => {
-                    terminal.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                    terminal.style.opacity = '1';
-                    terminal.style.transform = 'translateY(0)';
-
-                    // Flicker effect after appearing
-                    setTimeout(() => {
-                        terminal.style.opacity = '0.7';
-                        setTimeout(() => {
-                            terminal.style.opacity = '1';
-                            setTimeout(() => {
-                                terminal.style.opacity = '0.9';
-                                setTimeout(() => {
-                                    terminal.style.opacity = '1';
-                                }, 50);
-                            }, 30);
-                        }, 20);
-                    }, 600);
-                }, 300);
-            }
-        });
-    }
-
-    // Run animation on scroll initially and on window load
-    animateOnScroll();
-    window.addEventListener('load', animateOnScroll);
-
-    // Debounce scroll event for better performance
-    let scrollTimeout;
-    window.addEventListener('scroll', function() {
-        if (scrollTimeout) {
-            window.cancelAnimationFrame(scrollTimeout);
-        }
-
-        scrollTimeout = window.requestAnimationFrame(function() {
-            animateOnScroll();
-        });
+    document.querySelectorAll("[data-clock-long]").forEach((element) => {
+        element.textContent = `${part("day")} ${part("month")} · ${part("hour")}:${part("minute")} NPT`;
     });
+}
 
-    // Matrix rain effect for cybersecurity theme
-    function createMatrixRain() {
-        const canvas = document.createElement('canvas');
-        canvas.id = 'matrix-rain';
-        canvas.style.position = 'fixed';
-        canvas.style.top = '0';
-        canvas.style.left = '0';
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        canvas.style.pointerEvents = 'none';
-        canvas.style.zIndex = '9';
-        canvas.style.opacity = '0.07';
-        document.body.appendChild(canvas);
+updateNepalClock();
+window.setInterval(updateNepalClock, 30_000);
 
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+const scrambleTarget = document.querySelector("[data-scramble]");
 
-        const characters = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-        const columns = Math.floor(canvas.width / 15);
-        const drops = [];
+function scrambleText(element) {
+    if (!element || reduceMotion.matches) return;
+    const finalText = element.textContent.trim();
+    const glyphs = "01!<>/{}[]";
+    let frame = 0;
+    const totalFrames = 14;
 
-        for (let i = 0; i < columns; i++) {
-            drops[i] = Math.random() * -100;
+    const interval = window.setInterval(() => {
+        const revealLength = Math.floor((frame / totalFrames) * finalText.length);
+        element.textContent = [...finalText].map((character, index) => {
+            if (character === " ") return " ";
+            if (index < revealLength) return character;
+            return glyphs[Math.floor(Math.random() * glyphs.length)];
+        }).join("");
+
+        frame += 1;
+        if (frame > totalFrames) {
+            window.clearInterval(interval);
+            element.textContent = finalText;
         }
+    }, 38);
+}
 
-        function draw() {
-            ctx.fillStyle = 'rgba(10, 14, 23, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+window.setTimeout(() => scrambleText(scrambleTarget), 480);
 
-            ctx.fillStyle = '#00ff9d';
-            ctx.font = '15px monospace';
+function updateSpotlight(event) {
+    const target = event.currentTarget;
+    const bounds = target.getBoundingClientRect();
+    target.style.setProperty("--mx", `${event.clientX - bounds.left}px`);
+    target.style.setProperty("--my", `${event.clientY - bounds.top}px`);
+    target.classList.add("is-active");
+}
 
-            for (let i = 0; i < drops.length; i++) {
-                const text = characters.charAt(Math.floor(Math.random() * characters.length));
-                ctx.fillText(text, i * 15, drops[i] * 15);
+if (!reduceMotion.matches) {
+    document.querySelectorAll(".spotlight").forEach((target) => {
+        target.addEventListener("pointermove", updateSpotlight, { passive: true });
+        target.addEventListener("pointerleave", () => target.classList.remove("is-active"));
+    });
+}
 
-                if (drops[i] * 15 > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
+const portrait = document.querySelector("[data-reticle]");
 
-                drops[i]++;
-            }
+portrait?.addEventListener("pointermove", (event) => {
+    if (reduceMotion.matches || event.pointerType === "touch") return;
 
-            window.requestAnimationFrame(draw);
-        }
+    const bounds = portrait.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const normalizedX = x / bounds.width - 0.5;
+    const normalizedY = y / bounds.height - 0.5;
+    const reticle = portrait.querySelector(".reticle");
+    const readout = portrait.querySelector(".reticle-readout");
 
-        draw();
+    portrait.classList.add("is-tracking");
+    portrait.classList.toggle("is-flipped", x > bounds.width - 110);
+    portrait.style.setProperty("--rx", `${normalizedX * 4}deg`);
+    portrait.style.setProperty("--ry", `${normalizedY * -4}deg`);
 
-        // Handle window resize
-        window.addEventListener('resize', function() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            const newColumns = Math.floor(canvas.width / 15);
-            if (newColumns > drops.length) {
-                for (let i = drops.length; i < newColumns; i++) {
-                    drops[i] = Math.random() * -100;
-                }
-            }
-        });
-    }
-
-    // Create matrix rain with delay to ensure page is loaded
-    setTimeout(createMatrixRain, 1000);
-
-    // Add subtle glitch effects to elements
-    function addGlitchEffects() {
-        const elements = document.querySelectorAll('.logo, .footer-logo, .terminal-title');
-
-        elements.forEach(el => {
-            // Random glitch effect every 5-10 seconds
-            setInterval(() => {
-                if (Math.random() > 0.7) { // 30% chance of glitch
-                    const originalText = el.textContent;
-                    const glitchChars = '!@#$%^&*()_+-=[]{}|;:,.<>?/\\';
-
-                    // Create glitch effect
-                    let glitchedText = '';
-                    for (let i = 0; i < originalText.length; i++) {
-                        if (Math.random() > 0.8) {
-                            glitchedText += glitchChars.charAt(Math.floor(Math.random() * glitchChars.length));
-                        } else {
-                            glitchedText += originalText[i];
-                        }
-                    }
-
-                    el.textContent = glitchedText;
-
-                    // Add visual glitch
-                    el.style.textShadow = `
-                        ${Math.random() * 4 - 2}px ${Math.random() * 4 - 2}px 0 rgba(255, 0, 0, 0.7),
-                        ${Math.random() * 4 - 2}px ${Math.random() * 4 - 2}px 0 rgba(0, 255, 0, 0.7),
-                        ${Math.random() * 4 - 2}px ${Math.random() * 4 - 2}px 0 rgba(0, 0, 255, 0.7)
-                    `;
-
-                    // Reset after a short time
-                    setTimeout(() => {
-                        el.textContent = originalText;
-                        el.style.textShadow = '';
-                    }, 100 + Math.random() * 200);
-                }
-            }, 5000 + Math.random() * 5000);
-        });
-    }
-
-    // Add the glitch effects with delay
-    setTimeout(addGlitchEffects, 2000);
-
-    // Add blinking cursor to terminal
-    function addBlinkingCursors() {
-        document.querySelectorAll('.terminal-line:last-child .command.blink').forEach(cursor => {
-            setInterval(() => {
-                cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
-            }, 600);
-        });
-    }
-
-    addBlinkingCursors();
-
-    // Add CSS for cursor animation if not already present
-    if (!document.getElementById('cursor-style')) {
-        const style = document.createElement('style');
-        style.id = 'cursor-style';
-        style.textContent = `
-            @keyframes blink-caret {
-                from, to { opacity: 1; }
-                50% { opacity: 0; }
-            }
-            
-            .cursor {
-                display: inline-block;
-                animation: blink-caret 0.75s step-end infinite;
-                color: var(--accent-primary);
-                font-weight: bold;
-            }
-            
-            .typewriter-text {
-                display: inline-block;
-                white-space: nowrap;
-                overflow: visible !important;
-                width: auto !important;
-            }
-            
-            @keyframes hexagon-pulse {
-                0% {
-                    transform: scale(1);
-                    box-shadow: 0 0 0 0 rgba(0, 255, 157, 0);
-                }
-                50% {
-                    transform: scale(1.03);
-                    box-shadow: 0 0 0 10px rgba(0, 255, 157, 0.2);
-                }
-                100% {
-                    transform: scale(1);
-                    box-shadow: 0 0 0 0 rgba(0, 255, 157, 0);
-                }
-            }
-            
-            .hexagon {
-                animation: hexagon-pulse 5s infinite alternate;
-            }
-        `;
-        document.head.appendChild(style);
+    if (reticle) reticle.style.transform = `translate(${x}px, ${y}px)`;
+    if (readout) {
+        readout.textContent = `X ${String(Math.round(x)).padStart(3, "0")} · Y ${String(Math.round(y)).padStart(3, "0")}`;
     }
 });
+
+portrait?.addEventListener("pointerleave", () => {
+    portrait.classList.remove("is-tracking", "is-flipped");
+    portrait.style.removeProperty("--rx");
+    portrait.style.removeProperty("--ry");
+});
+
+if (!reduceMotion.matches) {
+    document.querySelectorAll(".magnetic").forEach((element) => {
+        element.addEventListener("pointermove", (event) => {
+            const bounds = element.getBoundingClientRect();
+            element.style.setProperty("--mgx", `${(event.clientX - bounds.left - bounds.width / 2) * 0.13}px`);
+            element.style.setProperty("--mgy", `${(event.clientY - bounds.top - bounds.height / 2) * 0.13}px`);
+        });
+
+        element.addEventListener("pointerleave", () => {
+            element.style.removeProperty("--mgx");
+            element.style.removeProperty("--mgy");
+        });
+    });
+}
+
+const methodTabs = [...document.querySelectorAll(".method-tab")];
+
+function activateMethodTab(tab, focus = false) {
+    methodTabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(item.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+    });
+
+    if (focus) tab.focus();
+}
+
+methodTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activateMethodTab(tab));
+    tab.addEventListener("keydown", (event) => {
+        let nextIndex = null;
+
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % methodTabs.length;
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + methodTabs.length) % methodTabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = methodTabs.length - 1;
+
+        if (nextIndex !== null) {
+            event.preventDefault();
+            activateMethodTab(methodTabs[nextIndex], true);
+        }
+    });
+});
+
+const copyButtons = document.querySelectorAll("[data-copy]");
+
+async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("Clipboard command was rejected.");
+}
+
+copyButtons.forEach((button) => {
+    button.addEventListener("click", async () => {
+        try {
+            await copyText(button.dataset.copy);
+            const originalLabel = button.textContent;
+            button.textContent = "Copied ✓";
+            showToast("Email address copied");
+            window.setTimeout(() => {
+                button.textContent = originalLabel;
+            }, 2200);
+        } catch (error) {
+            showToast("Copy failed — select the email address manually");
+            console.error("Clipboard copy failed:", error);
+        }
+    });
+});
+
+const emailDialog = document.querySelector("#email-dialog");
+const emailDialogClose = document.querySelector(".email-dialog-close");
+const emailChoiceTriggers = document.querySelectorAll(".email-choice-trigger");
+let previousEmailFocus = null;
+
+function openEmailDialog(event) {
+    if (!emailDialog || typeof emailDialog.showModal !== "function") return;
+    if (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+    }
+
+    previousEmailFocus = document.activeElement;
+    emailDialog.showModal();
+}
+
+emailChoiceTriggers.forEach((trigger) => trigger.addEventListener("click", openEmailDialog));
+emailDialogClose?.addEventListener("click", () => emailDialog?.close());
+
+emailDialog?.addEventListener("click", (event) => {
+    if (event.target === emailDialog) emailDialog.close();
+});
+
+emailDialog?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => emailDialog.close());
+});
+
+emailDialog?.addEventListener("close", () => {
+    if (previousEmailFocus instanceof HTMLElement) previousEmailFocus.focus();
+});
+
+const palette = document.querySelector("#palette");
+const paletteInput = document.querySelector("#palette-input");
+const paletteList = document.querySelector("#palette-list");
+const paletteTriggers = document.querySelectorAll(".cmdk-trigger");
+let paletteSelection = 0;
+let previousPaletteFocus = null;
+
+const commands = [
+    { group: "Navigate", label: "Selected work", hint: "01 · #work", action: () => jumpTo("#work") },
+    { group: "Navigate", label: "Projects in progress", hint: "04 builds · #in-progress", action: () => jumpTo("#in-progress") },
+    { group: "Navigate", label: "Security method", hint: "02 · #method", action: () => jumpTo("#method") },
+    { group: "Navigate", label: "Profile", hint: "03 · #profile", action: () => jumpTo("#profile") },
+    { group: "Navigate", label: "Capabilities", hint: "04 · #capabilities", action: () => jumpTo("#capabilities") },
+    { group: "Navigate", label: "Start a conversation", hint: "05 · #contact", action: () => jumpTo("#contact") },
+    { group: "Actions", label: "Copy email address", hint: "Clipboard", action: copyEmail },
+    { group: "Actions", label: "Open GitHub profile", hint: "External ↗", action: () => window.open("https://github.com/nix-shadow", "_blank", "noopener,noreferrer") },
+    { group: "Actions", label: "Email Anupam", hint: "Gmail or mail app", action: () => window.setTimeout(openEmailDialog, 0) }
+];
+
+function jumpTo(selector) {
+    const section = document.querySelector(selector);
+    section?.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", selector);
+}
+
+async function copyEmail() {
+    try {
+        await copyText("adhikarianupam89@gmail.com");
+        showToast("Email address copied");
+    } catch (error) {
+        showToast("Copy failed — select the email address manually");
+        console.error("Clipboard copy failed:", error);
+    }
+}
+
+function filteredCommands() {
+    const query = paletteInput?.value.trim().toLowerCase() ?? "";
+    return commands.filter((command) => `${command.label} ${command.hint} ${command.group}`.toLowerCase().includes(query));
+}
+
+function renderPalette() {
+    if (!paletteList || !paletteInput) return;
+    const results = filteredCommands();
+    paletteList.replaceChildren();
+    paletteSelection = Math.min(paletteSelection, Math.max(results.length - 1, 0));
+
+    if (!results.length) {
+        const empty = document.createElement("li");
+        empty.className = "palette-empty";
+        empty.textContent = "No matching command";
+        paletteList.append(empty);
+        paletteInput.removeAttribute("aria-activedescendant");
+        return;
+    }
+
+    let renderedGroup = "";
+    results.forEach((command, index) => {
+        if (command.group !== renderedGroup) {
+            renderedGroup = command.group;
+            const group = document.createElement("li");
+            group.className = "palette-group";
+            group.setAttribute("role", "presentation");
+            group.textContent = command.group;
+            paletteList.append(group);
+        }
+
+        const item = document.createElement("li");
+        item.id = `command-${index}`;
+        item.className = "palette-item";
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(index === paletteSelection));
+        item.dataset.index = String(index);
+
+        const label = document.createElement("span");
+        label.textContent = command.label;
+        const hint = document.createElement("small");
+        hint.textContent = command.hint;
+        item.append(label, hint);
+        item.addEventListener("pointerenter", () => selectPaletteItem(index));
+        item.addEventListener("click", () => runPaletteCommand(index));
+        paletteList.append(item);
+    });
+
+    paletteInput.setAttribute("aria-activedescendant", `command-${paletteSelection}`);
+}
+
+function selectPaletteItem(index) {
+    const results = filteredCommands();
+    if (!results.length) return;
+    paletteSelection = (index + results.length) % results.length;
+    paletteList?.querySelectorAll(".palette-item").forEach((item, itemIndex) => {
+        item.setAttribute("aria-selected", String(itemIndex === paletteSelection));
+    });
+    paletteInput?.setAttribute("aria-activedescendant", `command-${paletteSelection}`);
+    document.getElementById(`command-${paletteSelection}`)?.scrollIntoView({ block: "nearest" });
+}
+
+function runPaletteCommand(index = paletteSelection) {
+    const command = filteredCommands()[index];
+    if (!command) return;
+    palette?.close();
+    command.action();
+}
+
+function openPalette() {
+    if (!palette || palette.open) return;
+    previousPaletteFocus = document.activeElement;
+    paletteInput.value = "";
+    paletteSelection = 0;
+    renderPalette();
+    palette.showModal();
+    window.setTimeout(() => paletteInput.focus(), 0);
+}
+
+paletteTriggers.forEach((trigger) => trigger.addEventListener("click", openPalette));
+paletteInput?.addEventListener("input", () => {
+    paletteSelection = 0;
+    renderPalette();
+});
+
+paletteInput?.addEventListener("keydown", (event) => {
+    const commandCount = filteredCommands().length;
+    if (event.key === "ArrowDown" && commandCount) {
+        event.preventDefault();
+        selectPaletteItem(paletteSelection + 1);
+    }
+    if (event.key === "ArrowUp" && commandCount) {
+        event.preventDefault();
+        selectPaletteItem(paletteSelection - 1);
+    }
+    if (event.key === "Enter") {
+        event.preventDefault();
+        runPaletteCommand();
+    }
+});
+
+palette?.addEventListener("click", (event) => {
+    if (event.target === palette) palette.close();
+});
+
+palette?.addEventListener("close", () => {
+    if (previousPaletteFocus instanceof HTMLElement) previousPaletteFocus.focus();
+});
+
+document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openPalette();
+    }
+});
+
+const networkCanvas = document.querySelector(".net-canvas");
+
+if (networkCanvas) {
+    const context = networkCanvas.getContext("2d");
+    let nodes = [];
+    let animationFrame = 0;
+    let canvasVisible = true;
+    let lastFrame = 0;
+
+    function resizeNetwork() {
+        const bounds = networkCanvas.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        networkCanvas.width = Math.round(bounds.width * ratio);
+        networkCanvas.height = Math.round(bounds.height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        const nodeCount = Math.max(18, Math.min(42, Math.round(bounds.width / 34)));
+        nodes = Array.from({ length: nodeCount }, (_, index) => ({
+            x: Math.random() * bounds.width,
+            y: Math.random() * bounds.height,
+            vx: (Math.random() - 0.5) * 0.12,
+            vy: (Math.random() - 0.5) * 0.12,
+            radius: index % 7 === 0 ? 1.5 : 0.8
+        }));
+        drawNetwork(0);
+    }
+
+    function drawNetwork(timestamp) {
+        if (!context || !canvasVisible || document.hidden) return;
+        const bounds = networkCanvas.getBoundingClientRect();
+        const elapsed = timestamp ? Math.min(timestamp - lastFrame, 32) : 1;
+        lastFrame = timestamp;
+
+        context.clearRect(0, 0, bounds.width, bounds.height);
+
+        nodes.forEach((node, firstIndex) => {
+            if (!reduceMotion.matches && timestamp) {
+                node.x += node.vx * elapsed;
+                node.y += node.vy * elapsed;
+                if (node.x < 0 || node.x > bounds.width) node.vx *= -1;
+                if (node.y < 0 || node.y > bounds.height) node.vy *= -1;
+            }
+
+            for (let secondIndex = firstIndex + 1; secondIndex < nodes.length; secondIndex += 1) {
+                const other = nodes[secondIndex];
+                const dx = node.x - other.x;
+                const dy = node.y - other.y;
+                const distance = Math.hypot(dx, dy);
+                if (distance > 145) continue;
+
+                context.beginPath();
+                context.moveTo(node.x, node.y);
+                context.lineTo(other.x, other.y);
+                context.strokeStyle = `rgba(200, 255, 77, ${(1 - distance / 145) * 0.085})`;
+                context.lineWidth = 0.6;
+                context.stroke();
+            }
+
+            context.beginPath();
+            context.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+            context.fillStyle = "rgba(200, 255, 77, 0.26)";
+            context.fill();
+        });
+    }
+
+    function animateNetwork(timestamp) {
+        if (!reduceMotion.matches && canvasVisible && !document.hidden) {
+            if (timestamp - lastFrame > 32) drawNetwork(timestamp);
+            animationFrame = window.requestAnimationFrame(animateNetwork);
+        }
+    }
+
+    resizeNetwork();
+
+    if (!reduceMotion.matches) {
+        animationFrame = window.requestAnimationFrame(animateNetwork);
+    }
+
+    const canvasObserver = new IntersectionObserver(([entry]) => {
+        const wasVisible = canvasVisible;
+        canvasVisible = entry.isIntersecting;
+        if (canvasVisible && !wasVisible && !reduceMotion.matches) {
+            lastFrame = 0;
+            animationFrame = window.requestAnimationFrame(animateNetwork);
+        } else if (!canvasVisible) {
+            window.cancelAnimationFrame(animationFrame);
+        }
+    }, { threshold: 0.01 });
+
+    canvasObserver.observe(networkCanvas);
+    window.addEventListener("resize", resizeNetwork);
+    document.addEventListener("visibilitychange", () => {
+        window.cancelAnimationFrame(animationFrame);
+        if (!document.hidden && canvasVisible && !reduceMotion.matches) {
+            lastFrame = 0;
+            animationFrame = window.requestAnimationFrame(animateNetwork);
+        }
+    });
+}
